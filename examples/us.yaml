@@ -1,0 +1,80 @@
+# usgen configuration - umbrella sampling with GROMACS
+# Relative paths are resolved relative to this file.
+workdir: us_run
+
+system:
+  gro: equilibrated.gro
+  top: topol.top
+  ndx: index.ndx
+
+groups:
+  reference: Protein      # pull group 1 (index group name in the ndx file)
+  pulled: LIG             # pull group 2
+  # pbcatom_reference: 0  # set to a global atom number for large/elongated groups
+  # pbcatom_pulled: 0
+
+pull:
+  geometry: distance      # distance | direction | direction-periodic
+  dim: "Y Y Y"            # for geometry distance; e.g. "N N Y" to pull only along z
+  # vec: "0 0 1"          # required for direction / direction-periodic
+  k: 1000                 # kJ/mol/nm^2
+  rate: 0.01              # nm/ps; negative values pull the groups closer
+  length: 2.0             # nm travelled from the initial value
+  nstout: 500
+  # pbc_ref_prev_step_com: true   # for very large groups (sets pbcatom = -1)
+
+md:
+  dt: 0.002
+  temperature: 300
+  pressure: 1.0
+  thermostat: V-rescale
+  barostat: C-rescale     # "no" for NVT
+  tc_grps: System
+  tau_t: "1.0"
+  rcoulomb: 1.0
+  rvdw: 1.0
+  # Force-field specific mdp settings go here and override everything above:
+  extra_mdp: {}
+  #   vdw-modifier: Force-switch
+  #   rvdw-switch: 0.9
+
+windows:
+  spacing: 0.1            # nm
+  # min: 0.4
+  # max: 2.4
+  # refine:               # denser windows where the PMF changes quickly
+  #   - [0.4, 0.8, 0.05]
+  tolerance: 0.05
+
+equil:
+  time_ps: 500
+production:
+  time_ns: 20
+
+run:
+  backend: local          # local | slurm
+  gmx: gmx
+  max_parallel: 1
+  gpu_ids: []             # e.g. [0, 1]
+  # mdrun_extra: "-nb gpu -pme gpu -bonded gpu -update gpu"
+  # grompp_extra: "-maxwarn 1"
+
+slurm:
+  partition: null
+  account: null
+  time: "48:00:00"
+  cpus_per_task: 8
+  gpus: 1
+  max_parallel: 10
+  modules: []
+  setup_commands: []      # e.g. ["source /opt/gromacs/bin/GMXRC"]
+
+analysis:
+  unit: kJ
+  bins: 200
+  bootstrap: 50
+  begin_ps: 0             # WHAM uses simulation time begin_ps ... end_ps of every window
+  # end_ps: 10000         # default: longest time reached by all windows
+  zero: end               # PMF = 0 at the 'end' (separated state), 'start', 'min' or 'none'
+  overlap_warn: 0.10
+  convergence_blocks: 4

@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "usgen"
+version = "0.1.0"
+description = "Automated GROMACS umbrella sampling: pull -> windows -> equilibration/production -> WHAM"
+requires-python = ">=3.9"
+license = {file = "LICENSE"}
+classifiers = [
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Chemistry",
+]
+readme = "README.md"
+dependencies = ["numpy", "pyyaml"]
+
+[project.optional-dependencies]
+plot = ["matplotlib"]
+test = ["pytest"]
+
+[project.scripts]
+usgen = "usgen.cli:main"
+
+[tool.setuptools]
+packages = ["usgen"]

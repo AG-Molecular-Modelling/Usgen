@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+build/
+dist/
+.venv/
+venv/
+
+# Simulation data and run output (never commit these)
+us_run/
+*/us_run/
+micelle/
+*.xtc
+*.trr
+*.tpr
+*.cpt
+*.edr
+*.xvg
+*.nohup
+nohup.out
+*.zip
+.DS_Store
